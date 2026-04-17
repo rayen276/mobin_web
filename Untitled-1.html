@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبين - الجامع الكامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-deep: #1a3a2a; --green-mid: #2d5a3d; --gold: #c9a84c;
+            --cream: #f8f4ed; --white: #ffffff; --text-dark: #1a1a1a;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: var(--cream); color: var(--text-dark); scroll-behavior: smooth; }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(26, 58, 42, 0.95); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; border-bottom: 1px solid var(--gold);
+        }
+        .nav-logo { font-family: 'Amiri', serif; font-size: 1.8rem; color: var(--gold); text-decoration: none; cursor: pointer; }
+        .nav-links { display: flex; gap: 25px; list-style: none; }
+        .nav-links a { color: white; text-decoration: none; font-size: 0.9rem; cursor: pointer; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+        .page-section { display: none; padding-top: 100px; min-height: 100vh; }
+        .page-section.active { display: block !important; }
+
+        /* Hero */
+        .hero { 
+            height: 80vh; background: var(--green-deep); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; position: relative; overflow: hidden;
+        }
+        .hero-ayah { font-family: 'Amiri', serif; font-size: 2.5rem; margin-bottom: 20px; z-index: 2; padding: 0 20px; }
+        .hero::after { content: "۞"; position: absolute; font-size: 30rem; opacity: 0.05; color: var(--gold); }
+
+        /* Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .search-container { margin: 20px 0; }
+        input#mainSearch { 
+            width: 100%; padding: 15px; border-radius: 50px; border: 1px solid #ddd; 
+            font-family: 'Cairo'; outline: none; box-shadow: var(--shadow);
+        }
+
+        /* Grids */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { 
+            background: white; padding: 20px; border-radius: 15px; border: 1px solid transparent;
+            display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow);
+        }
+        .card:hover { border-color: var(--gold); transform: translateY(-3px); }
+        .card-num { width: 45px; height: 45px; background: var(--cream); border-radius: 50%; 
+                    display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--green-mid); border: 1px solid #eee; }
+        .card-info h3 { font-family: 'Amiri', serif; font-size: 1.3rem; margin-bottom: 5px; }
+        .card-meta { font-size: 0.8rem; color: #777; }
+
+        /* Reader */
+        .reader-view { background: white; border-radius: 20px; padding: 40px; box-shadow: var(--shadow); max-width: 900px; margin: 0 auto; }
+        .reader-header { text-align: center; border-bottom: 2px solid var(--cream); margin-bottom: 30px; padding-bottom: 20px; }
+        
+        /* Audio Player Styling */
+        .audio-container { margin: 20px 0; background: var(--cream); padding: 15px; border-radius: 50px; display: flex; justify-content: center; }
+        audio { height: 40px; width: 100%; max-width: 500px; }
+
+        .verse-item { margin-bottom: 30px; padding: 20px; border-radius: 10px; background: #fdfdfd; border: 1px solid #f0f0f0; }
+        .verse-ar { font-family: 'Amiri', serif; font-size: 2rem; line-height: 2.5; text-align: center; }
+        .repeat-badge { display: inline-block; background: var(--gold); color: white; padding: 2px 10px; border-radius: 20px; font-size: 0.8rem; margin-top: 10px; }
+
+        .loading { text-align: center; padding: 50px; font-size: 1.2rem; color: var(--green-mid); }
+        
+        footer { background: var(--green-deep); color: white; text-align: center; padding: 40px; margin-top: 50px; }
+        footer a:hover { text-decoration: underline !important; }
+        
+        .tab-btn { padding: 10px 25px; border-radius: 50px; border: 1px solid var(--green-mid); background: white; cursor: pointer; font-family: 'Cairo'; margin: 5px; }
+        .tab-btn.active { background: var(--green-mid); color: white; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo" onclick="showSection('home')">مبين</div>
+    <ul class="nav-links">
+        <li><a onclick="showSection('home')" id="link-home" class="active">الرئيسية</a></li>
+        <li><a onclick="showSection('quran')" id="link-quran">المصحف</a></li>
+        <li><a onclick="showSection('thikre')" id="link-thikre">الأذكار</a></li>
+        <li><a onclick="showSection('adeya')" id="link-adeya">الأدعية</a></li>
+    </ul>
+</nav>
+
+<section id="home" class="page-section active">
+    <div class="hero">
+        <h1 class="hero-ayah">وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ</h1>
+        <p>المرجع الكامل للمسلم: قرآن، أذكار، وأدعية</p>
+        <div style="margin-top: 30px; display: flex; gap: 10px;">
+            <button class="tab-btn" onclick="showSection('quran')">القرآن الكريم</button>
+            <button class="tab-btn" onclick="showSection('adeya')">جوامع الدعاء</button>
+        </div>
+    </div>
+</section>
+
+<section id="quran" class="page-section">
+    <div class="container">
+        <h2 class="section-title" style="font-family: 'Amiri'; font-size: 2.5rem; color: var(--green-deep); margin-bottom: 20px;">المصحف الشريف</h2>
+        <div class="search-container">
+            <input type="text" id="mainSearch" placeholder="ابحث عن اسم السورة..." onkeyup="filterQuran()">
+        </div>
+        <div id="quranGrid" class="grid-container">
+            <p class="loading">جاري تحميل السور...</p>
+        </div>
+    </div>
+</section>
+
+<section id="thikre" class="page-section">
+    <div class="container">
+        <h2 style="font-family: 'Amiri'; font-size: 2.5rem; color: var(--green-deep); margin-bottom: 20px;">حصن المسلم (الأذكار)</h2>
+        <div id="thikreGrid" class="grid-container"></div>
+    </div>
+</section>
+
+<section id="adeya" class="page-section">
+    <div class="container">
+        <h2 style="font-family: 'Amiri'; font-size: 2.5rem; color: var(--green-deep); margin-bottom: 20px;">الأدعية النبوية والقرآنية</h2>
+        <div id="adeyaGrid" class="grid-container"></div>
+    </div>
+</section>
+
+<section id="reader" class="page-section">
+    <div class="container">
+        <button class="tab-btn" onclick="goBack()" style="margin-bottom: 20px;">← العودة</button>
+        <div class="reader-view" id="readerContent"></div>
+    </div>
+</section>
+
+<footer>
+    <p>© ٢٠٢٦ مبيّن - المجمع الإسلامي الرقمي</p>
+    <p style="margin: 10px 0; opacity: 0.8;">Created by Rayen Maatoug</p>
+    <p><a href="mailto:rayen.maatoug@ensi_uma.tn" style="color: var(--gold); text-decoration: none; font-weight: bold;">📧 تواصل معنا عبر البريد</a></p>
+</footer>
+
+<script>
+    let allSurahs = [];
+    let lastSection = 'home';
+
+    const thikreData = [
+        { id: 1, name: "أذكار الصباح", count: "٢٤ ذكر", content: [
+            {ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ", repeat: 1},
+            {ar: "اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ (آية الكرسي)", repeat: 1},
+            {ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ...", repeat: 3}
+        ]},
+        { id: 2, name: "أذكار المساء", count: "٢٤ ذكر", content: [
+            {ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ", repeat: 1},
+            {ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ", repeat: 3}
+        ]},
+        { id: 3, name: "أذكار النوم", count: "١٥ ذكر", content: [
+            {ar: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ", repeat: 1}
+        ]},
+        { id: 4, name: "أذكار بعد الصلاة", count: "١٠ أذكار", content: [
+            {ar: "أستغفر الله (ثلاثاً)", repeat: 3},
+            {ar: "اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام", repeat: 1}
+        ]}
+    ];
+
+    const adeyaData = [
+        { id: 1, name: "جوامع الدعاء", count: "نبوي", content: [
+            {ar: "اللهم ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", repeat: 1},
+            {ar: "اللهم إنك عفو كريم تحب العفو فاعف عني", repeat: 1}
+        ]},
+        { id: 2, name: "أدعية الأنبياء", count: "من القرآن", content: [
+            {ar: "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي ۚ رَبَّنا وَتَقَبَّلْ دُعَاءِ", repeat: 1},
+            {ar: "لَّا إِلَهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ", repeat: 1}
+        ]},
+        { id: 3, name: "دعاء الاستخارة", count: "سنة", content: [
+            {ar: "اللهم إني أستخيرك بعلمك، وأستقدرك بقدرتك، وأسألك من فضلك العظيم...", repeat: 1}
+        ]}
+    ];
+
+    async function loadQuran() {
+        try {
+            const res = await fetch('https://api.alquran.cloud/v1/surah');
+            const data = await res.json();
+            allSurahs = data.data;
+            renderGrid(allSurahs, 'quranGrid', 'quran');
+        } catch (e) {
+            document.getElementById('quranGrid').innerHTML = "تعذر تحميل المصحف.";
+        }
+    }
+
+    function showSection(id) {
+        // Cacher toutes les sections
+        document.querySelectorAll('.page-section').forEach(s => {
+            s.classList.remove('active');
+            s.style.display = 'none';
+        });
+
+        // Afficher la section cible
+        const target = document.getElementById(id);
+        if (target) {
+            target.classList.add('active');
+            target.style.display = 'block';
+        }
+
+        // Gérer le menu
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        if(document.getElementById('link-'+id)) document.getElementById('link-'+id).classList.add('active');
+        
+        if(id !== 'reader') lastSection = id;
+        window.scrollTo(0,0);
+    }
+
+    function goBack() { 
+        const audio = document.querySelector('audio');
+        if(audio) audio.pause();
+        showSection(lastSection); 
+    }
+
+    function renderGrid(data, containerId, type) {
+        const container = document.getElementById(containerId);
+        if(!container) return;
+        container.innerHTML = data.map(item => `
+            <div class="card" onclick="openReader('${type}', ${item.number || item.id}, '${item.name}')">
+                <div class="card-num">${item.number || item.id}</div>
+                <div class="card-info">
+                    <h3>${item.name}</h3>
+                    <p class="card-meta">${item.revelationType === 'Meccan' ? 'مكية' : (item.revelationType === 'Medinan' ? 'مدنية' : (item.count || ''))}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function openReader(type, id, name) {
+        const content = document.getElementById('readerContent');
+        showSection('reader');
+        content.innerHTML = `<p class="loading">جاري التحميل...</p>`;
+
+        if (type === 'quran') {
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const data = await res.json();
+            const s = data.data;
+            const audioUrl = `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${id}.mp3`;
+
+            content.innerHTML = `
+                <div class="reader-header">
+                    <h2>${s.name}</h2>
+                    <p>${s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} • ${s.numberOfAyahs} آية</p>
+                </div>
+                <div class="audio-container">
+                    <audio controls src="${audioUrl}"></audio>
+                </div>
+                <div class="reader-body">
+                    ${id !== 1 && id !== 9 ? '<div class="verse-ar" style="color:var(--green-mid); margin-bottom:20px;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : ''}
+                    ${s.ayahs.map(a => `<div class="verse-item"><div class="verse-ar">${a.text} <span style="color:var(--gold)">﴿${a.numberInSurah}﴾</span></div></div>`).join('')}
+                </div>`;
+        } else {
+            const item = (type === 'thikre' ? thikreData : adeyaData).find(x => x.id === id);
+            content.innerHTML = `
+                <div class="reader-header"><h2>${item.name}</h2></div>
+                <div class="reader-body">
+                    ${item.content.map(v => `
+                        <div class="verse-item">
+                            <div class="verse-ar">${v.ar}</div>
+                            ${v.repeat > 1 ? `<div class="repeat-badge">تكرار: ${v.repeat} مرات</div>` : ''}
+                        </div>`).join('')}
+                </div>`;
+        }
+    }
+
+    function filterQuran() {
+        const val = document.getElementById('mainSearch').value;
+        const filtered = allSurahs.filter(s => s.name.includes(val));
+        renderGrid(filtered, 'quranGrid', 'quran');
+    }
+
+    window.onload = () => {
+        loadQuran();
+        renderGrid(thikreData, 'thikreGrid', 'thikre');
+        renderGrid(adeyaData, 'adeyaGrid', 'adeya');
+    };
+</script>
+</body>
+</html>
